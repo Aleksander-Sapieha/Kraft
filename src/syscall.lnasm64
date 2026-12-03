@@ -1,0 +1,35 @@
+global kraft_syscall3
+global kraft_syscall4
+global kraft_syscall5
+
+section .text
+
+kraft_syscall3:
+    mov rax, rdi
+    mov rdi, rsi
+    mov rsi, rdx
+    mov rdx, rcx
+    syscall
+    ret
+
+kraft_syscall4:
+    mov rax, rdi
+    mov rdi, rsi
+    mov rsi, rdx
+    mov rdx, rcx
+    mov r10, r8
+    syscall
+    ret
+
+kraft_syscall5:
+    mov rax, rdi
+    mov rdi, rsi
+    mov rsi, rdx
+    mov rdx, rcx
+    mov r10, r8
+    mov r8, r9
+    syscall
+    ret
+
+; Avoid warning about the stack being executable, which is not needed for this code.
+section .note.GNU-stack noalloc noexec nowrite progbits

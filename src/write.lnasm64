@@ -1,0 +1,17 @@
+global kraft_write_char
+section .bss
+    char_buffer resb 1
+
+section .text
+
+kraft_write_char:
+    mov [rel char_buffer], dil
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rel char_buffer]
+    mov edx, 1
+    syscall
+    ret
+
+; Avoid warning about the stack being executable, which is not needed for this code.
+section .note.GNU-stack noalloc noexec nowrite progbits
