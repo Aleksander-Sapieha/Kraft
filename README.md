@@ -5,7 +5,7 @@ Kraft is a new build system, designed to be used with projects that don't use an
 ## Usage
 
 ```bash
-kraft \<directory\>
+kraft <directory>
 ```
 
 ## Building from source
