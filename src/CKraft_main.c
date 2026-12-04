@@ -308,23 +308,16 @@ int kraft_main(int argc, char **argv, char **envp)
 
     char *args[MAX_OBJECTS + 4];
 
-    args[0] = has_cpp ? "g++" : "gcc";
+    args[0] = "ld";
 
     for (int i = 0; i < object_count; i++)
         args[i + 1] = object_files[i];
 
     args[object_count + 1] = "-o";
     args[object_count + 2] = "app";
-    args[object_count + 3] = "-nostdlib";
-    args[object_count + 4] = "-no-pie";
-    args[object_count + 5] = "-fno-stack-protector";
-    args[object_count + 6] = 0;
+    args[object_count + 3] = 0;
 
-    const char *linker = has_cpp
-        ? "/usr/bin/g++"
-        : "/usr/bin/gcc";
-
-    if (run_command(args, linker, envp)) {
+    if (run_command(args, "/usr/bin/ld", envp)) {
         kraft_print("Linking failed.\n");
         return 1;
     }
