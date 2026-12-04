@@ -155,7 +155,7 @@ int compile_file(char *source, char *object, char **envp)
 
         args[0] = "pya";
         args[1] = source;
-        args[2] = object;
+        args[2] = source;
         args[3] = 0;
 
     }
