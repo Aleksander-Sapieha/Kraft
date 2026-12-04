@@ -153,9 +153,19 @@ int compile_file(char *source, char *object, char **envp)
     else if (has_extension(source, ".pya")) {
         program = "/usr/local/bin/pya";
 
+        int object_len = string_length(object);
+        if (!has_extension(object, ".o") ||
+            object_len > MAX_PATH - 3)
+            return 1;
+
+        char assembly[MAX_PATH];
+        string_copy(assembly, object);
+        assembly[object_len - 2] = 0;
+        string_append(assembly, ".asm");
+
         args[0] = "pya";
         args[1] = source;
-        args[2] = source;
+        args[2] = assembly;
         args[3] = 0;
 
     }
