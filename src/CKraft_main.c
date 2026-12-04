@@ -150,6 +150,15 @@ int compile_file(char *source, char *object, char **envp)
         args[4] = source;
         args[5] = 0;
     }
+    else if (has_extension(source, ".pya")) {
+        program = "/usr/local/bin/pya";
+
+        args[0] = "pya";
+        args[1] = source;
+        args[2] = object;
+        args[3] = 0;
+
+    }
     else {
         return 0;
     }
@@ -235,7 +244,8 @@ int kraft_main(int argc, char **argv, char **envp)
                 !has_extension(source, ".cpp") &&
                 !has_extension(source, ".asm") &&
                 !has_extension(source, ".lnasm64") &&
-                !has_extension(source, ".s")
+                !has_extension(source, ".s") &&
+                !has_extension(source, ".pya")
             )
                 continue;
 
