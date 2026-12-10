@@ -1,18 +1,13 @@
 CC=             g++
-NASM=           nasm
+NASM=            nasm
 
-CFLAGS=         -c -ffreestanding -fno-stack-protector -fno-pie \
-				-fno-asynchronous-unwind-tables -nostdlib
-
-
-linux: c
-	@ld build/CKraft_main.o -o build/kraft
+MAIN_CFLAGS=    -std=c++26
 
 
-# Compile all C files to object files
-c:
+linux:
 	@mkdir -p build
-	@$(CC) $(CFLAGS) src/CKraft_main.cpp -o build/CKraft_main.o
+	@g++ src/main.cpp $(MAIN_CFLAGS) -o build/kraft
+
 
 install: linux
 	@install -m 755 build/kraft /usr/local/bin/kraft
