@@ -1,12 +1,153 @@
-#include "Ckraft_io.hpp"
-#include "CKraft_files.hpp"
-
 #define MAX_OBJECTS 256
 #define MAX_PATH 512
+
+#define SYS_READ 0
+#define O_DIRECTORY 0200000
+#define SYS_WRITE 1
+#define SYS_OPEN 2
+#define SYS_CLOSE 3
+#define SYS_clone 56
+#define SYS_execve 59
+#define SYS_EXIT 60
+#define SYS_wait4 61
+#define SIGCHLD 17
+#define SYS_GETDENTS64 217
+
+#define O_RDONLY 0
 
 static char object_files[MAX_OBJECTS][MAX_PATH];
 static int object_count = 0;
 static int has_cpp = 0;
+
+namespace kraft {
+
+    typedef long isize;
+    typedef unsigned long usize;
+
+    struct LinuxDirent64 {
+        unsigned long long ino;
+        long long off;
+        unsigned short reclen;
+        unsigned char type;
+        char name[];
+    };
+
+    long kraft_syscall3(
+        long number,
+        long arg1,
+        long arg2,
+        long arg3
+    ) {
+        long ret;
+        asm volatile (
+            "syscall"
+            : "=a"(ret)
+            : "0"(number), "D"(arg1), "S"(arg2), "d"(arg3)
+            : "rcx", "r11", "memory"
+        );
+        return ret;
+    }
+
+    long kraft_syscall4(
+        long number,
+        long arg1,
+        long arg2,
+        long arg3,
+        long arg4
+    ) {
+        long ret;
+        register long arg4_reg asm("r10") = arg4;
+        asm volatile (
+            "syscall"
+            : "=a"(ret)
+            : "0"(number), "D"(arg1), "S"(arg2), "d"(arg3), "r"(arg4_reg)
+            : "rcx", "r11", "memory"
+        );
+        return ret;
+    }
+
+    long kraft_syscall5(
+        long number,
+        long arg1,
+        long arg2,
+        long arg3,
+        long arg4,
+        long arg5
+    ) {
+        long ret;
+        register long arg4_reg asm("r10") = arg4;
+        register long arg5_reg asm("r8") = arg5;
+        asm volatile (
+            "syscall"
+            : "=a"(ret)
+            : "0"(number), "D"(arg1), "S"(arg2), "d"(arg3),
+            "r"(arg4_reg), "r"(arg5_reg)
+            : "rcx", "r11", "memory"
+        );
+        return ret;
+    }
+
+    isize kraft_file_write(int fd, const void* buffer, usize size) {
+        return kraft_syscall3(
+            SYS_WRITE,
+            fd,
+            (isize)buffer,
+            size
+        );
+    }
+
+    isize kraft_file_read(int fd, void* buffer, usize size) {
+        return kraft_syscall3(
+            SYS_READ,
+            fd,
+            (isize)buffer,
+            size
+        );
+    }
+
+    isize kraft_read_directory(
+        int fd,
+        void* buffer,
+        usize size
+    ) {
+        return kraft_syscall3(
+            SYS_GETDENTS64,
+            fd,
+            (isize)buffer,
+            size
+        );
+    }
+    isize kraft_file_open(const char *path, int flags, int mode)
+    {
+        return kraft_syscall3(
+            SYS_OPEN,
+            (isize)path,
+            flags,
+            mode
+        );
+    }
+
+    isize kraft_file_close(int fd) {
+        return kraft_syscall3(SYS_CLOSE, (isize)fd, 0, 0);
+    }
+
+    void kraft_write_char(char c) {
+        kraft_file_write(1, &c, 1);
+    }
+
+    void kraft_print(const char *str) {
+        while(*str) {
+            kraft_write_char(*str++);
+        }
+
+    }
+
+    void kraft_write(const char *str){
+        kraft_print(str);
+    }
+
+
+}
 
 int string_length(const char *str)
 {
