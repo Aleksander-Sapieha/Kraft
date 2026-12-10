@@ -1,6 +1,5 @@
-
-#include "Ckraft_io.h"
-#include "CKraft_files.h"
+#include "Ckraft_io.hpp"
+#include "CKraft_files.hpp"
 
 #define MAX_OBJECTS 256
 #define MAX_PATH 512
@@ -58,7 +57,7 @@ int has_extension(char *name, const char *ext)
 
 int run_command(char **args, const char *program, char **envp)
 {
-    long pid = kraft_syscall5(
+    long pid = kraft::kraft_syscall5(
         SYS_clone,
         SIGCHLD,
         0,
@@ -71,20 +70,20 @@ int run_command(char **args, const char *program, char **envp)
         return 1;
 
     if (pid == 0) {
-        kraft_syscall3(
+        kraft::kraft_syscall3(
             SYS_execve,
             (long)program,
             (long)args,
             (long)envp
         );
 
-        kraft_syscall3(SYS_EXIT, 127, 0, 0);
+        kraft::kraft_syscall3(SYS_EXIT, 127, 0, 0);
         __builtin_unreachable();
     }
 
     int status = 0;
 
-    if (kraft_syscall4(
+    if (kraft::kraft_syscall4(
         SYS_wait4,
         pid,
         (long)&status,
@@ -179,7 +178,7 @@ int compile_file(char *source, char *object, char **envp)
 int kraft_main(int argc, char **argv, char **envp)
 {
     if (argc < 2) {
-        kraft_print("Usage: kraft <directory>\n");
+        kraft::kraft_print("Usage: kraft <directory>\n");
         return 1;
     }
 
@@ -189,40 +188,40 @@ int kraft_main(int argc, char **argv, char **envp)
     char path[MAX_PATH];
 
     if (string_length(argv[1]) >= MAX_PATH) {
-        kraft_print("Directory path too long.\n");
+        kraft::kraft_print("Directory path too long.\n");
         return 1;
     }
 
     string_copy(path, argv[1]);
 
-    int fd = kraft_file_open(
+    int fd = kraft::kraft_file_open(
         path,
         O_RDONLY | O_DIRECTORY,
         0
     );
 
     if (fd < 0) {
-        kraft_print("Failed to open directory.\n");
+        kraft::kraft_print("Failed to open directory.\n");
         return 1;
     }
 
     char buffer[4096];
-    isize bytes;
+    kraft::isize bytes;
 
-    while ((bytes = kraft_read_directory(
+    while ((bytes = kraft::kraft_read_directory(
         fd, buffer, sizeof(buffer)
     )) > 0) {
 
-        isize position = 0;
+        kraft::isize position = 0;
 
         while (position < bytes) {
-            struct LinuxDirent64 *entry =
-                (struct LinuxDirent64 *)(buffer + position);
+            struct kraft::LinuxDirent64 *entry =
+                (struct kraft::LinuxDirent64 *)(buffer + position);
 
             if (entry->reclen == 0 ||
                 entry->reclen > bytes - position) {
-                kraft_file_close(fd);
-                kraft_print("Invalid directory entry.\n");
+                kraft::kraft_file_close(fd);
+                kraft::kraft_print("Invalid directory entry.\n");
                 return 1;
             }
 
@@ -238,7 +237,7 @@ int kraft_main(int argc, char **argv, char **envp)
             int name_len = string_length(entry->name);
 
             if (path_len + name_len + 2 > MAX_PATH) {
-                kraft_print("Path too long.\n");
+                kraft::kraft_print("Path too long.\n");
                 continue;
             }
 
@@ -260,8 +259,8 @@ int kraft_main(int argc, char **argv, char **envp)
                 continue;
 
             if (object_count >= MAX_OBJECTS) {
-                kraft_file_close(fd);
-                kraft_print("Too many source files.\n");
+                kraft::kraft_file_close(fd);
+                kraft::kraft_print("Too many source files.\n");
                 return 1;
             }
 
@@ -281,20 +280,20 @@ int kraft_main(int argc, char **argv, char **envp)
             string_append(object, ".o");
 
             if (string_length(object) >= MAX_PATH) {
-                kraft_file_close(fd);
-                kraft_print("Object path too long.\n");
+                kraft::kraft_file_close(fd);
+                kraft::kraft_print("Object path too long.\n");
                 return 1;
             }
 
             string_copy(object_files[object_count], object);
 
-            kraft_print("Compiling: ");
-            kraft_print(source);
-            kraft_print("\n");
+            kraft::kraft_print("Compiling: ");
+            kraft::kraft_print(source);
+            kraft::kraft_print("\n");
 
             if (compile_file(source, object, envp)) {
-                kraft_print("Compilation failed.\n");
-                kraft_file_close(fd);
+                kraft::kraft_print("Compilation failed.\n");
+                kraft::kraft_file_close(fd);
                 return 1;
             }
 
@@ -302,19 +301,19 @@ int kraft_main(int argc, char **argv, char **envp)
         }
     }
 
-    kraft_file_close(fd);
+    kraft::kraft_file_close(fd);
 
     if (bytes < 0) {
-        kraft_print("Directory reading failed.\n");
+        kraft::kraft_print("Directory reading failed.\n");
         return 1;
     }
 
     if (object_count == 0) {
-        kraft_print("No source files found.\n");
+        kraft::kraft_print("No source files found.\n");
         return 1;
     }
 
-    kraft_print("Linking...\n");
+    kraft::kraft_print("Linking...\n");
 
     char *args[MAX_OBJECTS + 4];
 
@@ -328,11 +327,11 @@ int kraft_main(int argc, char **argv, char **envp)
     args[object_count + 3] = 0;
 
     if (run_command(args, "/usr/bin/ld", envp)) {
-        kraft_print("Linking failed.\n");
+        kraft::kraft_print("Linking failed.\n");
         return 1;
     }
 
-    kraft_print("Build successful: a.out\n");
+    kraft:: kraft_print("Build successful: a.out\n");
 
     return 0;
 }
