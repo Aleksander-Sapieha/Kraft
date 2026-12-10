@@ -3,10 +3,11 @@
 #include <vector>
 #include <filesystem>
 #include <cstdlib>
-#include <cstring>
 #include <print>
 #include <unistd.h>
 #include <sys/wait.h>
+
+extern char **environ;
 
 namespace fs = std::filesystem;
 
@@ -21,7 +22,7 @@ int run_command(const char *const *args, const char *program)
         return 1;
 
     if (pid == 0) {
-        execve(program, (char * const *)args, nullptr);
+        execve(program, (char * const *)args, environ);
         exit(127);
     }
 
@@ -94,6 +95,9 @@ int compile_file(const std::string &source, const std::string &object)
         args[1] = source.c_str();
         args[2] = assembly.c_str();
         args[3] = 0;
+        args[4] = 0;
+        args[5] = 0;
+        args[6] = 0;
     }
     else {
         return 0;
@@ -175,7 +179,18 @@ int main(int argc, char **argv)
     std::cout << "Linking...\n";
 
     std::vector<const char *> args;
-    args.push_back("ld");
+    const char *linker;
+    const char *linker_name;
+    
+    if (has_cpp) {
+        linker = "/usr/bin/g++";
+        linker_name = "g++";
+    } else {
+        linker = "/usr/bin/gcc";
+        linker_name = "gcc";
+    }
+    
+    args.push_back(linker_name);
 
     for (const auto &obj : object_files)
         args.push_back(obj.c_str());
@@ -184,12 +199,12 @@ int main(int argc, char **argv)
     args.push_back("app");
     args.push_back(nullptr);
 
-    if (run_command(args.data(), "/usr/bin/ld")) {
+    if (run_command(args.data(), linker)) {
         std::cerr << "Linking failed.\n";
         return 1;
     }
 
-    std::cout << "Build successful: a.out\n";
+    std::cout << "Build successful: app\n";
 
     return 0;
 }
