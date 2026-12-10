@@ -335,3 +335,21 @@ extern "C" int kraft_main(int argc, char **argv, char **envp)
 
     return 0;
 }
+
+asm (
+    ".text\n"
+    ".global _start\n"
+    ".type _start, @function\n"
+    "_start:\n"
+    "xor %ebp, %ebp\n"
+    "mov (%rsp), %rdi\n"
+    "lea 8(%rsp), %rsi\n"
+    "lea 8(%rsi,%rdi,8), %rdx\n"
+    "and $-16, %rsp\n"
+    "call kraft_main\n"
+    "mov %eax, %edi\n"
+    "mov $60, %eax\n"
+    "syscall\n"
+    "ud2\n"
+    ".size _start, .-_start\n"
+);

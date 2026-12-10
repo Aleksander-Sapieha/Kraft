@@ -5,15 +5,9 @@ CFLAGS=         -c -ffreestanding -fno-stack-protector -fno-pie \
 				-fno-asynchronous-unwind-tables -nostdlib
 
 
-linux: asm c
-	@ld build/entry.o build/write.o build/syscall.o build/CKraft_files.o build/CKraft_io.o build/CKraft_main.o -o build/kraft
+linux: c
+	@ld build/CKraft_files.o build/CKraft_io.o build/CKraft_main.o -o build/kraft
 
-# Assemble all .lnasm64 files to object files
-asm:
-	@mkdir -p build
-	@$(NASM) -f elf64 src/entry.lnasm64 -o build/entry.o
-	@$(NASM) -f elf64 src/write.lnasm64 -o build/write.o
-	@$(NASM) -f elf64 src/syscall.lnasm64 -o build/syscall.o
 
 # Compile all C files to object files
 c:
