@@ -1,7 +1,7 @@
 #pragma once
 
 namespace kraft {
-    extern void kraft_write_char(char c);
+    extern "C" void kraft_write_char(char c);
 
     void kraft_print(const char *str);
 

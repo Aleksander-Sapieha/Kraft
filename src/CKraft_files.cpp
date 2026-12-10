@@ -1,46 +1,50 @@
 #include "CKraft_files.hpp"
 
-kraft::isize kraft_file_read(int fd, void* buffer, kraft::usize size) {
+namespace kraft {
+
+isize kraft_file_read(int fd, void* buffer, usize size) {
     return kraft::kraft_syscall3(
         SYS_READ,
         fd,
-        (kraft::isize)buffer,
+        (isize)buffer,
         size
     );
 }
 
-kraft::isize kraft_file_write(int fd, const void* buffer, kraft::usize size) {
+isize kraft_file_write(int fd, const void* buffer, usize size) {
     return kraft::kraft_syscall3(
         SYS_WRITE,
         fd,
-        (kraft::isize)buffer,
+        (isize)buffer,
         size
     );
 }
 
-kraft::isize kraft_read_directory(
+isize kraft_read_directory(
     int fd,
     void* buffer,
-    kraft::usize size
+    usize size
 ) {
     return kraft::kraft_syscall3(
         SYS_GETDENTS64,
         fd,
-        (kraft::isize)buffer,
+        (isize)buffer,
         size
     );
 }
 
-kraft::isize kraft_file_open(const char *path, int flags, int mode)
+isize kraft_file_open(const char *path, int flags, int mode)
 {
     return kraft::kraft_syscall3(
         SYS_OPEN,
-        (kraft::isize)path,
+        (isize)path,
         flags,
         mode
     );
 }
 
-kraft::isize kraft_file_close(int fd) {
-    return kraft::kraft_syscall3(SYS_CLOSE, (kraft::isize)fd, 0, 0);
+isize kraft_file_close(int fd) {
+    return kraft::kraft_syscall3(SYS_CLOSE, (isize)fd, 0, 0);
+}
+
 }

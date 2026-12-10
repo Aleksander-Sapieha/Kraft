@@ -32,14 +32,14 @@ namespace kraft {
         char name[];
     };
 
-    extern long kraft_syscall3(
+    extern "C" long kraft_syscall3(
         long number,
         long arg1,
         long arg2,
         long arg3
     );
 
-    extern long kraft_syscall5(
+    extern "C" long kraft_syscall5(
         long number,
         long arg1,
         long arg2,
@@ -48,7 +48,7 @@ namespace kraft {
         long arg5
     );
 
-    extern long kraft_syscall4(
+    extern "C" long kraft_syscall4(
         long number,
         long arg1,
         long arg2,

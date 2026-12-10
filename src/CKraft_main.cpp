@@ -55,7 +55,7 @@ int has_extension(char *name, const char *ext)
     return 1;
 }
 
-int run_command(char **args, const char *program, char **envp)
+int run_command(const char *const *args, const char *program, char **envp)
 {
     long pid = kraft::kraft_syscall5(
         SYS_clone,
@@ -100,7 +100,7 @@ int run_command(char **args, const char *program, char **envp)
 
 int compile_file(char *source, char *object, char **envp)
 {
-    char *args[8];
+    const char *args[8];
     const char *program;
 
     if (has_extension(source, ".c")) {
@@ -175,7 +175,7 @@ int compile_file(char *source, char *object, char **envp)
     return run_command(args, program, envp);
 }
 
-int kraft_main(int argc, char **argv, char **envp)
+extern "C" int kraft_main(int argc, char **argv, char **envp)
 {
     if (argc < 2) {
         kraft::kraft_print("Usage: kraft <directory>\n");
@@ -315,7 +315,7 @@ int kraft_main(int argc, char **argv, char **envp)
 
     kraft::kraft_print("Linking...\n");
 
-    char *args[MAX_OBJECTS + 4];
+    const char *args[MAX_OBJECTS + 4];
 
     args[0] = "ld";
 
