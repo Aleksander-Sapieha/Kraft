@@ -2,16 +2,14 @@
 #include <iostream>
 
 namespace print {
-    
+
     template<typename... Args>
-    void errorln(const std::string& message, Args... args) {
-        std::cerr << message;
+    void errorln(Args... args) {
         ((std::cerr << " " << args), ...);
         std::cerr << "\n";
     }
     template<typename... Args>
-    void println(const std::string& message, Args... args) {
-        std::cout << message;
+    void println(Args... args) {
         ((std::cout << " " << args), ...);
         std::cout << "\n";
     }

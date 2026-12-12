@@ -4,10 +4,10 @@
 namespace print {
 
     template<typename... Args>
-    void errorln(const std::string& message, Args... args);
+    void errorln(Args... args);
 
     template<typename... Args>
-    void println(const std::string& message, Args... args);
+    void println(Args... args);
 
 } // namespace print
 
