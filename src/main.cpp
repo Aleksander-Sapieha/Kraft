@@ -111,7 +111,7 @@ int compile_file(const std::string &source, const std::string &object)
 int main(int argc, char **argv)
 {
     if (argc < 2) {
-        std::cerr << "Usage: kraft <directory>\n";
+        print::errorln("Usage: kraft <directory>");
         return 1;
     }
 
