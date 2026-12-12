@@ -1,11 +1,14 @@
+// Standard includes
 #include <iostream>
 #include <string>
 #include <vector>
 #include <filesystem>
 #include <cstdlib>
-#include <print>
 #include <unistd.h>
 #include <sys/wait.h>
+
+// Custom includes
+#include "print.hpp"
 
 extern char **environ;
 
@@ -120,12 +123,12 @@ int main(int argc, char **argv)
         fs::path dir_path(argv[1]);
 
         if (!fs::exists(dir_path)) {
-            std::cerr << "Failed to open directory.\n";
+            print::errorln("Failed to open directory.");
             return 1;
         }
 
         if (!fs::is_directory(dir_path)) {
-            std::cerr << "Path is not a directory.\n";
+            print::errorln("Path is not a directory.");
             return 1;
         }
 
@@ -158,25 +161,25 @@ int main(int argc, char **argv)
 
             object_files.push_back(object);
 
-            std::cout << "Compiling: " << source << "\n";
+            print::println("Compiling: ", source);
 
             if (compile_file(source, object)) {
-                std::cerr << "Compilation failed.\n";
+                print::errorln("Compilation failed.");
                 return 1;
             }
         }
     }
     catch (const std::exception &e) {
-        std::cerr << "Directory reading failed.\n";
+        print::errorln("Directory reading failed.");
         return 1;
     }
 
     if (object_files.empty()) {
-        std::cerr << "No source files found.\n";
+        print::errorln("No source files found.");
         return 1;
     }
 
-    std::cout << "Linking...\n";
+    print::println("Linking...");
 
     std::vector<const char *> args;
     const char *linker;
@@ -200,11 +203,11 @@ int main(int argc, char **argv)
     args.push_back(nullptr);
 
     if (run_command(args.data(), linker)) {
-        std::cerr << "Linking failed.\n";
+        print::errorln("Linking failed.");
         return 1;
     }
 
-    std::cout << "Build successful: app\n";
+    print::println("Build successful: ", "app");
 
     return 0;
 }
