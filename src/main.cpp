@@ -5,9 +5,7 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <sys/wait.h>
-
-// Custom includes
-#include "print.hpp"
+#include <sourceguy/print.hpp>
 
 extern char **environ;
 
